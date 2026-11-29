@@ -10,25 +10,7 @@ from langchain.agents import create_agent
 from langchain.tools import tool
 from langchain_core.messages import HumanMessage
 from langchain_ollama import ChatOllama
-from tavily import TavilyClient
-
-tavily_client = TavilyClient()
-
-
-@tool
-def search(query: str) -> str:
-    """
-    Tool that searches over the internet
-    Args:
-        query: The query to search for
-    Returns:
-        The rearch result
-    """
-    print(f"searching for {query}")
-    # return tavily.search(query=query)
-    res = tavily_client.search(query=query, max_results=3)
-    return "\n\n".join(f"{r['title']}: {r['content'][:500]}" for r in res["results"])
-
+from langchain_tavily import TavilySearch
 
 llm = ChatOllama(
     model="qwen3:8b",
@@ -38,7 +20,7 @@ llm = ChatOllama(
     reasoning=False,
 )
 
-tools = [search]
+tools = [TavilySearch()]
 agent = create_agent(model=llm, tools=tools)
 # message = HumanMessage(content="What is the weather in Tokyo?")
 message = HumanMessage(
